@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/main/arena_floor.gd" id="2_floor"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelUpModal.tscn" id="5_modal"]
+
+[node name="Main" type="Node2D"]
+process_mode = 3
+script = ExtResource("1_main")
+
+[node name="World" type="Node2D" parent="."]
+process_mode = 1
+
+[node name="ArenaFloor" type="Node2D" parent="World"]
+script = ExtResource("2_floor")
+
+[node name="Pickups" type="Node2D" parent="World"]
+
+[node name="Enemies" type="Node2D" parent="World"]
+
+[node name="Projectiles" type="Node2D" parent="World"]
+
+[node name="Effects" type="Node2D" parent="World"]
+
+[node name="Player" parent="World" instance=ExtResource("3_player")]
+projectile_parent_path = NodePath("../Projectiles")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="LevelUpModal" parent="." instance=ExtResource("5_modal")]

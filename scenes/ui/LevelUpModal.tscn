@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/level_up_modal.gd" id="1_modal"]
+
+[node name="LevelUpModal" type="CanvasLayer"]
+visible = false
+layer = 20
+process_mode = 3
+script = ExtResource("1_modal")
