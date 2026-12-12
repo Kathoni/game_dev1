@@ -450,7 +450,7 @@ func _build_bottom_bar() -> void:
 	stats_margin.add_child(stats_label)
 
 	_hint_label = _make_label(
-		"Collect the gems  |  Survive the waves  |  Esc to pause",
+		"Collect the gems  |  Survive the waves  |  Tab to pause",
 		15, Color(0.76, 0.9, 1.0, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint_label.anchor_left = 0.0
 	_hint_label.anchor_right = 1.0
@@ -546,7 +546,7 @@ func _build_pause_panel() -> void:
 	divider.custom_minimum_size = Vector2(0.0, 2.0)
 	box.add_child(divider)
 
-	var hint := _make_label("Press Esc or P to resume", 19, BABY_LIGHT,
+	var hint := _make_label("Press Tab to resume", 19, BABY_LIGHT,
 		HORIZONTAL_ALIGNMENT_CENTER)
 	box.add_child(hint)
 
@@ -724,7 +724,7 @@ func _build_intro() -> void:
 	_add_guide_row(guide, "FIRE", "Automatic - targets the nearest enemy")
 	_add_guide_row(guide, "GROW", "Collect gems, then pick a blessing")
 	_add_guide_row(guide, "SURVIVE", "Waves grow tougher every 30 seconds")
-	_add_guide_row(guide, "PAUSE", "Press Esc or P at any time")
+	_add_guide_row(guide, "PAUSE", "Press Tab at any time")
 
 	var spacer_b := Control.new()
 	spacer_b.custom_minimum_size = Vector2(0.0, 14.0)

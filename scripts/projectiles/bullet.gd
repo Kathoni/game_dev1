@@ -1,6 +1,9 @@
 class_name Bullet
-extends Area2D
+extends Node2D
 ## Auto-fired projectile with pierce support and off-screen cleanup.
+##
+## Hits are resolved with a direct distance check against the shared enemy
+## list, so no physics body or broadphase is involved.
 
 const SPEED := 820.0
 const LIFETIME := 2.0
@@ -14,7 +17,7 @@ var _hit_ids: Array[int] = []
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	pass
 
 
 func setup(p_direction: Vector2, p_damage: float, p_pierce: int) -> void:
@@ -33,6 +36,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 
+	if _check_hits():
+		return
+
 	var viewport := get_viewport()
 	if viewport != null:
 		var screen_position := viewport.get_canvas_transform() * global_position
@@ -40,21 +46,27 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 
 
-func _on_body_entered(body: Node) -> void:
-	if not body.is_in_group("enemies"):
-		return
+## Manual overlap test against enemy instances. Enemies are plain Node2Ds, so
+## there is no physics body to bounce off and one distance check replaces the
+## whole physics broadphase for each bullet.
+func _check_hits() -> bool:
+	for node in Enemy.instances():
+		var enemy := node as Enemy
+		if enemy == null or enemy._dead or enemy.is_queued_for_deletion():
+			continue
+		if _hit_ids.has(enemy.get_instance_id()):
+			continue
+		var reach := enemy.body_radius + 5.0
+		if global_position.distance_squared_to(enemy.global_position) > reach * reach:
+			continue
 
-	var body_id := body.get_instance_id()
-	if _hit_ids.has(body_id):
-		return
-	_hit_ids.append(body_id)
-
-	if body.has_method("take_damage"):
-		body.take_damage(damage, direction)
-
-	pierce_remaining -= 1
-	if pierce_remaining < 0:
-		queue_free()
+		_hit_ids.append(enemy.get_instance_id())
+		enemy.take_damage(damage, direction)
+		pierce_remaining -= 1
+		if pierce_remaining < 0:
+			queue_free()
+			return true
+	return false
 
 
 func _draw() -> void:

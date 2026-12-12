@@ -243,7 +243,6 @@ func _build_ui() -> void:
 
 	var sparkles = SparkleFieldScript.new()
 	_root.add_child(sparkles)
-	sparkles.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5

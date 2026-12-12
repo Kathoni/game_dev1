@@ -8,7 +8,7 @@ extends RefCounted
 ## textured quad. The same paint routines remain as a fallback when baking is
 ## unavailable (headless runs, missing renderer).
 
-const DIRS := 3
+const DIRS := 4
 const FRAMES := 6
 const CELL := 128
 const SHEET_WIDTH := FRAMES * CELL
@@ -51,12 +51,8 @@ static func frames_for(archetype: int) -> Array:
 
 static func direction_row(facing: Vector2) -> int:
 	if absf(facing.x) > absf(facing.y):
-		return 2
+		return 2 if facing.x >= 0.0 else 3
 	return 0 if facing.y >= 0.0 else 1
-
-
-static func is_side_row(row: int) -> bool:
-	return row == 2
 
 
 static func flash_shader() -> Shader:
@@ -321,8 +317,10 @@ class _SheetPainter extends Node2D:
 				return Vector2.DOWN
 			1:
 				return Vector2.UP
-			_:
+			2:
 				return Vector2.RIGHT
+			_:
+				return Vector2.LEFT
 
 
 class _FramePainter extends Node2D:

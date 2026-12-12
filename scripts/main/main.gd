@@ -67,9 +67,10 @@ func _ready() -> void:
 	hud.show_intro()
 	get_tree().paused = true
 
-	# Bake the tiny enemy sprite sheets during the intro so gameplay only ever
-	# draws one textured quad per creature.
+	# Bake the tiny enemy and player sprite sheets during the intro so gameplay
+	# only ever draws one textured quad per actor.
 	EnemyArt.ensure_baked(self)
+	PlayerArt.ensure_baked(self)
 
 
 func _start_run() -> void:

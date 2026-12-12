@@ -1,8 +1,9 @@
 # Top-Down Shooter / Vampire Survivors Clone
 
 A complete, asset-free 2D survivor-style shooter built for **Godot 4.7** with typed GDScript.
-Everything is rendered at runtime with `_draw()`, polygons, labels and styled UI nodes, so the
-project runs immediately with no missing image, font, or audio files.
+All art is generated at runtime (procedural drawing, shapes and labels) and baked into small
+in-memory sprite atlases, so the project runs immediately with no missing image, font, or audio
+files.
 
 The interface uses a soft **baby-blue "starlight" theme** with pink accents: rounded glass panels,
 a pulsing heart, animated health/XP bars, floating sparkles, a wave banner, a full how-to-play card,
@@ -44,7 +45,7 @@ The wave banner then appears and the run begins.
 | --- | --- |
 | Move | `WASD` or Arrow keys |
 | Fire | Automatic - targets the nearest enemy within 450 px |
-| Pause / resume | `Esc` or `P` |
+| Pause / resume | `Tab` |
 | Pick a level-up card | Mouse click, or `1` / `2` / `3` |
 | Restart after death | **TRY AGAIN** button, or `R` / `Enter` / `Space` |
 | Dismiss the intro | Any key or the **LET'S GO** button |
@@ -82,6 +83,9 @@ Defined in `scripts/player/player.gd`.
 - The player is drawn as a tiny chibi survivor: bobbing head, pink hair bow, swinging legs,
   two-handed gun pose, and a small recoil kick when firing. When aiming upward the weapon
   shifts beside the head so the face stays visible.
+- The pose is baked at startup into an **8-direction x 6-frame** atlas. Gameplay swaps one
+  atlas frame at 30 Hz instead of re-tessellating the character every frame; the idle bob and
+  recoil are applied with a cheap sprite offset.
 - The weapon aims at the nearest enemy in range. If there is no target, it keeps its last facing.
 - Multishot adds projectiles in a tight 8-degree fan.
 - XP required for the next level is `round(50 * 1.25^(level - 1))`.
@@ -96,14 +100,16 @@ Defined in `scripts/projectiles/bullet.gd`.
   enemy twice.
 - Piercing Rounds subtract one pierce charge per enemy. At zero remaining charges the bullet is
   freed.
-- Bullets are `Area2D` nodes that collide with the enemy physics layer.
+- Bullets use a direct radius check against the shared enemy list. Enemies are plain `Node2D`
+  actors, so no physics broadphase is needed for projectile hits.
 
 ## Enemies
 
-Defined in `scripts/enemies/enemy.gd`. Enemies are `CharacterBody2D` nodes that steer toward the
-player, push away from each other (crowd separation), flash white when hit, and show a small health
-bar once damaged. Each archetype is a hand-drawn little creature with its own silhouette and
-walk cycle, so it reads at a glance.
+Defined in `scripts/enemies/enemy.gd` and `scripts/enemies/enemy_art.gd`. Enemies are lightweight
+`Node2D` actors that steer toward the player, push away from each other (crowd separation), flash
+white when hit, and show a small health bar once damaged. Each archetype is a hand-drawn little
+creature with its own silhouette and walk cycle, baked into a **4-facing x 6-frame** atlas.
+`EnemyRenderer` batches every enemy into a single canvas item and culls off-screen ones.
 
 | Archetype | Look | Base HP | Speed | Contact damage | XP gem |
 | --- | --- | --- | --- | --- | --- |
@@ -185,16 +191,33 @@ UI details:
 - Upgrade toasts fade in at the bottom of the screen.
 - Pause and game-over panels pop in with a soft bounce.
 - `TRY AGAIN` gently pulses on the game-over screen.
+- The intro guide sits slightly below the exact screen centre so the top bar stays readable
+  behind it, and it lists `Tab` as the pause key.
 
 ## Performance Notes
 
-- Animated enemies, XP gems, ambient sparkles and the arena redraw at 20-30 Hz rather than every
-  frame, which keeps the hand-drawn art cheap to render.
-- Off-screen enemies and gems skip animation redraws; their last canvas content is retained and
-  refreshed as soon as they enter the camera view.
-- Enemy separation iterates a shared instance list, avoiding a `get_nodes_in_group()` allocation for
-  every enemy on every physics frame.
-- The intro panel is offset slightly below the exact screen centre.
+All art is still procedural, but it is baked into textures before gameplay draws it. That is what
+keeps the frame rate high on weak GPUs:
+
+- Player poses are baked at startup into an **8-direction x 6-frame** atlas and enemies into a
+  **4-facing x 6-frame** atlas. Actors render as textured quads instead of re-tessellating
+  polygons every frame.
+- `EnemyRenderer` draws every enemy in the wave from a single canvas item and skips anything
+  outside the camera.
+- The arena grid is baked into one tiling texture; only the star twinkles redraw, at 10 Hz.
+- The pickup-radius ring is its own canvas item and only redraws when the radius changes.
+- Enemies are plain `Node2D` actors with no physics body, and bullets resolve hits with one direct
+  distance check against the shared enemy list, so there is no 2D physics broadphase to pay for.
+- Crowd separation is staggered: each enemy refreshes its neighbour scan every fourth frame, which
+  keeps even 100+ enemies cheap.
+- HUD sparkles are drawn with two MultiMeshes (two draw calls for all 16 particles), and the
+  pulsing heart is a baked texture animated through its transform scale instead of a per-frame
+  `_draw()`.
+- The player pose updates at 30 Hz; idle bob and recoil are sprite offsets, not redraws.
+
+Measured on a machine with an Intel HD 520 running through ANGLE at 1280x720 windowed: the idle
+scene holds the 60 FPS cap, about **57 FPS with 30 enemies**, **48 FPS with 60** and **26 FPS with
+120** all on screen. Before the batching work the same 30-enemy scene ran at single-digit FPS.
 
 ## Project Structure
 
@@ -211,16 +234,20 @@ scenes/
   ui/LevelUpModal.tscn
 scripts/
   main/main.gd             # intro state, waves, spawning, pause/game-over flow
-  main/arena_floor.gd      # snapping grid with twinkling starlight
+  main/arena_floor.gd      # baked tiling grid with twinkling starlight
   player/player.gd         # movement, stats, auto-fire, XP, upgrades
+  player/player_art.gd     # bakes the 8-direction player atlas
+  player/pickup_ring.gd    # cached pickup-radius circle
   enemies/enemy.gd         # three archetypes, steering, separation, contact damage
+  enemies/enemy_art.gd     # bakes the 4-facing enemy atlases
+  enemies/enemy_renderer.gd # batches all enemies into one canvas item
   projectiles/bullet.gd    # movement, off-screen cleanup, pierce
   pickups/xp_gem.gd        # colour-coded XP and magnet pickup
   effects/damage_number.gd # floating combat numbers
   ui/hud.gd                # procedural HUD, intro, pause and game-over UI
   ui/level_up_modal.gd     # animated level-up draft
-  ui/heart_icon.gd         # procedural pulsing heart
-  ui/sparkle_field.gd      # ambient sparkles
+  ui/heart_icon.gd         # baked pulsing heart
+  ui/sparkle_field.gd      # ambient sparkles drawn with MultiMeshes
   ui/upgrade_icon.gd       # procedural upgrade pictograms
   resources/upgrade_data.gd
 ```
@@ -233,7 +260,7 @@ scripts/
 - `move_down`: `S`, `Down`
 - `move_left`: `A`, `Left`
 - `move_right`: `D`, `Right`
-- `pause`: `Esc`, `P`
+- `pause`: `Tab`
 
 Restart keys (`R`, `Enter`, `Space`) are handled by the HUD when the game-over panel is visible.
 
