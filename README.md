@@ -40,7 +40,7 @@ The configured main scene is `res://scenes/main/Main.tscn`, at a **1280x720** vi
 
 The game starts with the **Starlight Survivor** guide. The tree is paused while it is open:
 
-- Click **LET'S GO**, or
+- Click **START GAME**, or
 - press any key.
 
 The wave banner then appears and the run begins.
@@ -54,7 +54,7 @@ The wave banner then appears and the run begins.
 | Pause / resume | `Tab` |
 | Pick a level-up card | Mouse click, or `1` / `2` / `3` |
 | Restart after death | **TRY AGAIN** button, or `R` / `Enter` / `Space` |
-| Dismiss the intro | Any key or the **LET'S GO** button |
+| Dismiss the intro | Any key or the **START GAME** button |
 
 ## How a Run Works
 
@@ -205,7 +205,7 @@ UI details:
   every label/texture filter is nearest, so the type never blurs. Lowercase maps to uppercase for
   the all-caps arcade look.
 - `STARLIGHT SURVIVOR`, `LEVEL UP!` and `GAME OVER` are magenta with a dark maroon block shadow;
-  HUD readouts use white/baby-blue with a smaller shadow.
+  HUD readouts use white, baby-blue and pink with a smaller shadow.
 
 ## Performance Notes
 
@@ -227,6 +227,8 @@ keeps the frame rate high on weak GPUs:
   pulsing heart is a baked texture animated through its transform scale instead of a per-frame
   `_draw()`.
 - The player pose updates at 30 Hz; idle bob and recoil are sprite offsets, not redraws.
+- The pixel font builds once in roughly 46 ms at startup, then all text draws from one shared glyph
+  atlas. Labels only redraw when their text changes, so the font adds no meaningful frame cost.
 
 Measured on a machine with an Intel HD 520 running through ANGLE at 1280x720 windowed: the idle
 scene holds the 60 FPS cap, about **57 FPS with 30 enemies**, **48 FPS with 60** and **26 FPS with
