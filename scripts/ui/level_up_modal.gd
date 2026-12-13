@@ -12,8 +12,12 @@ const INK_SOFT := Color("#a9cbe6")
 const BABY := Color("#a9dcff")
 const BABY_LIGHT := Color("#dff4ff")
 const PINK_LIGHT := Color("#ffd6e8")
+const MAGENTA := Color("#ff6fb2")
 const PANEL_BG := Color(0.035, 0.086, 0.15, 0.985)
 const PANEL_BORDER := Color(0.66, 0.86, 1.0, 0.6)
+const SHADOW := Color(0.008, 0.03, 0.06, 0.8)
+const SHADOW_BLUE := Color(0.01, 0.07, 0.13, 0.95)
+const SHADOW_PINK := Color(0.24, 0.05, 0.15, 0.95)
 
 var level_label: Label
 var cards_container: HBoxContainer
@@ -98,7 +102,7 @@ func _make_card(upgrade: UpgradeData, index: int) -> Button:
 	var accent := upgrade.accent
 	var card := Button.new()
 	card.text = ""
-	card.custom_minimum_size = Vector2(300.0, 352.0)
+	card.custom_minimum_size = Vector2(316.0, 352.0)
 	card.focus_mode = Control.FOCUS_ALL
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.pivot_offset = Vector2(150.0, 176.0)
@@ -153,7 +157,7 @@ func _make_card(upgrade: UpgradeData, index: int) -> Button:
 	var description := _label(upgrade.description, 15, INK_SOFT,
 		HORIZONTAL_ALIGNMENT_CENTER)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.custom_minimum_size = Vector2(250.0, 0.0)
+	description.custom_minimum_size = Vector2(272.0, 0.0)
 	content.add_child(description)
 
 	var spacer := Control.new()
@@ -232,6 +236,7 @@ func _build_ui() -> void:
 	_root = Control.new()
 	_root.name = "Root"
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -274,9 +279,8 @@ func _build_ui() -> void:
 	kicker.add_theme_constant_override("letter_spacing", 4)
 	box.add_child(kicker)
 
-	var title := _label("LEVEL UP!", 54, INK, HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_color_override("font_outline_color", Color(0.16, 0.38, 0.58, 0.95))
-	title.add_theme_constant_override("outline_size", 9)
+	var title := _label("LEVEL UP!", 54, MAGENTA, HORIZONTAL_ALIGNMENT_CENTER)
+	_block_shadow(title, SHADOW_PINK, 6)
 	box.add_child(title)
 
 	level_label = _label("LEVEL 1  -  choose one blessing", 17, BABY_LIGHT,
@@ -315,7 +319,20 @@ func _label(text: String, font_size: int, color: Color,
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", SHADOW)
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y",
+		maxi(1, roundi(float(font_size) / 12.0)))
+	label.add_theme_constant_override("shadow_outline_size", 0)
 	return label
+
+
+## Gives a display label the chunky offset "extrusion" shadow.
+func _block_shadow(label: Label, color: Color, offset: int) -> void:
+	label.add_theme_color_override("font_shadow_color", color)
+	label.add_theme_constant_override("shadow_offset_x", offset)
+	label.add_theme_constant_override("shadow_offset_y", offset)
+	label.add_theme_constant_override("shadow_outline_size", 0)
 
 
 func _card_style(background: Color, border: Color, border_width: int,

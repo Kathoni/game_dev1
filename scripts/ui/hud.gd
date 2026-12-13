@@ -16,11 +16,15 @@ const BABY_LIGHT := Color("#dff4ff")
 const BABY_DEEP := Color("#6fc4f2")
 const PINK := Color("#ff9ec7")
 const PINK_LIGHT := Color("#ffd6e8")
+const MAGENTA := Color("#ff6fb2")
 const GOLD := Color("#ffe08a")
 const PANEL_BG := Color(0.035, 0.086, 0.145, 0.93)
 const PANEL_BG_SOFT := Color(0.055, 0.12, 0.195, 0.94)
 const PANEL_BORDER := Color(0.66, 0.86, 1.0, 0.55)
 const PANEL_GLOW := Color(0.55, 0.8, 1.0, 0.2)
+const SHADOW := Color(0.008, 0.03, 0.06, 0.8)
+const SHADOW_BLUE := Color(0.01, 0.07, 0.13, 0.95)
+const SHADOW_PINK := Color(0.24, 0.05, 0.15, 0.95)
 
 var health_bar: ProgressBar
 var health_label: Label
@@ -225,9 +229,9 @@ func show_game_over(survival_seconds: float, level_reached: int, total_kills: in
 		return
 
 	var total := maxi(0, int(survival_seconds))
-	game_over_time.text = "SURVIVED      %02d:%02d" % [total / 60, total % 60]
-	game_over_level.text = "LEVEL REACHED      %d" % level_reached
-	game_over_kills.text = "ENEMIES KILLED      %d" % total_kills
+	game_over_time.text = "%02d:%02d" % [total / 60, total % 60]
+	game_over_level.text = str(level_reached)
+	game_over_kills.text = str(total_kills)
 
 	pause_panel.visible = false
 	game_over_panel.visible = true
@@ -286,6 +290,7 @@ func _build_ui() -> void:
 	_root = Control.new()
 	_root.name = "Root"
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -359,8 +364,6 @@ func _build_top_bar() -> void:
 	left.add_child(xp_row)
 
 	level_label = _make_label("LV 1", 15, BABY_LIGHT)
-	level_label.add_theme_color_override("font_outline_color", Color(0.05, 0.16, 0.26, 0.95))
-	level_label.add_theme_constant_override("outline_size", 4)
 	xp_row.add_child(level_label)
 
 	_xp_label = _make_label("0 / 50 XP", 12, INK_SOFT)
@@ -387,8 +390,7 @@ func _build_top_bar() -> void:
 	columns.add_child(center)
 
 	timer_label = _make_label("00:00", 40, INK, HORIZONTAL_ALIGNMENT_CENTER)
-	timer_label.add_theme_color_override("font_outline_color", Color(0.06, 0.22, 0.36, 0.95))
-	timer_label.add_theme_constant_override("outline_size", 7)
+	_block_shadow(timer_label, SHADOW_BLUE, 4)
 	center.add_child(timer_label)
 
 	var wave_pill := PanelContainer.new()
@@ -415,11 +417,10 @@ func _build_top_bar() -> void:
 	columns.add_child(right)
 
 	kills_label = _make_label("KILLS  0", 22, PINK_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
-	kills_label.add_theme_color_override("font_outline_color", Color(0.2, 0.06, 0.13, 0.9))
-	kills_label.add_theme_constant_override("outline_size", 4)
+	_block_shadow(kills_label, SHADOW_PINK, 3)
 	right.add_child(kills_label)
 
-	var auto_hint := _make_label("Your weapon fires automatically",
+	var auto_hint := _make_label("AUTO-FIRE ENGAGED",
 		11, INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
 	auto_hint.modulate.a = 0.9
 	right.add_child(auto_hint)
@@ -460,8 +461,6 @@ func _build_bottom_bar() -> void:
 	_hint_label.offset_top = -92.0
 	_hint_label.offset_right = -20.0
 	_hint_label.offset_bottom = -60.0
-	_hint_label.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.14, 0.9))
-	_hint_label.add_theme_constant_override("outline_size", 4)
 	_root.add_child(_hint_label)
 
 
@@ -475,8 +474,7 @@ func _build_banner_and_toast() -> void:
 	banner_label.offset_top = -150.0
 	banner_label.offset_right = 520.0
 	banner_label.offset_bottom = -40.0
-	banner_label.add_theme_color_override("font_outline_color", Color(0.05, 0.3, 0.48, 0.95))
-	banner_label.add_theme_constant_override("outline_size", 12)
+	_block_shadow(banner_label, SHADOW_BLUE, 9)
 	banner_label.modulate.a = 0.0
 	_root.add_child(banner_label)
 
@@ -489,8 +487,7 @@ func _build_banner_and_toast() -> void:
 	toast_label.offset_top = -136.0
 	toast_label.offset_right = 500.0
 	toast_label.offset_bottom = -100.0
-	toast_label.add_theme_color_override("font_outline_color", Color(0.12, 0.04, 0.1, 0.95))
-	toast_label.add_theme_constant_override("outline_size", 5)
+	_block_shadow(toast_label, SHADOW_PINK, 3)
 	toast_label.modulate.a = 0.0
 	_root.add_child(toast_label)
 
@@ -537,8 +534,7 @@ func _build_pause_panel() -> void:
 	margin.add_child(box)
 
 	var title := _make_label("PAUSED", 54, INK, HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_color_override("font_outline_color", Color(0.08, 0.3, 0.46, 0.95))
-	title.add_theme_constant_override("outline_size", 8)
+	_block_shadow(title, SHADOW_BLUE, 7)
 	box.add_child(title)
 
 	var divider := ColorRect.new()
@@ -599,9 +595,8 @@ func _build_game_over_panel() -> void:
 	tag.add_theme_constant_override("letter_spacing", 3)
 	box.add_child(tag)
 
-	var title := _make_label("GAME OVER", 56, PINK_LIGHT, HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_color_override("font_outline_color", Color(0.22, 0.05, 0.12, 0.95))
-	title.add_theme_constant_override("outline_size", 9)
+	var title := _make_label("GAME OVER", 56, MAGENTA, HORIZONTAL_ALIGNMENT_CENTER)
+	_block_shadow(title, SHADOW_PINK, 7)
 	box.add_child(title)
 
 	var subtitle := _make_label("The horde got you. Ready for another run?",
@@ -612,19 +607,21 @@ func _build_game_over_panel() -> void:
 	spacer.custom_minimum_size = Vector2(0.0, 12.0)
 	box.add_child(spacer)
 
-	var stats_box := VBoxContainer.new()
-	stats_box.add_theme_constant_override("separation", 7)
-	box.add_child(stats_box)
+	var stats_grid := GridContainer.new()
+	stats_grid.columns = 2
+	stats_grid.add_theme_constant_override("h_separation", 44)
+	stats_grid.add_theme_constant_override("v_separation", 8)
+	stats_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(stats_grid)
 
-	game_over_time = _make_label("SURVIVED      00:00", 20, BABY_LIGHT,
-		HORIZONTAL_ALIGNMENT_CENTER)
-	game_over_level = _make_label("LEVEL REACHED      1", 20, BABY_LIGHT,
-		HORIZONTAL_ALIGNMENT_CENTER)
-	game_over_kills = _make_label("ENEMIES KILLED      0", 20, BABY_LIGHT,
-		HORIZONTAL_ALIGNMENT_CENTER)
-	stats_box.add_child(game_over_time)
-	stats_box.add_child(game_over_level)
-	stats_box.add_child(game_over_kills)
+	var names := ["SURVIVED", "LEVEL REACHED", "ENEMIES KILLED"]
+	game_over_time = _make_label("00:00", 20, PINK_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	game_over_level = _make_label("1", 20, PINK_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	game_over_kills = _make_label("0", 20, PINK_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	var values: Array[Label] = [game_over_time, game_over_level, game_over_kills]
+	for i in 3:
+		stats_grid.add_child(_make_label(names[i], 20, BABY_LIGHT))
+		stats_grid.add_child(values[i])
 
 	var spacer_b := Control.new()
 	spacer_b.custom_minimum_size = Vector2(0.0, 16.0)
@@ -637,10 +634,13 @@ func _build_game_over_panel() -> void:
 	restart_button.focus_mode = Control.FOCUS_ALL
 	restart_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	restart_button.add_theme_font_size_override("font_size", 24)
-	restart_button.add_theme_color_override("font_color", Color.WHITE)
+	restart_button.add_theme_color_override("font_color", INK)
 	restart_button.add_theme_color_override("font_hover_color", Color.WHITE)
-	restart_button.add_theme_color_override("font_pressed_color", Color.WHITE)
+	restart_button.add_theme_color_override("font_pressed_color", INK)
 	restart_button.add_theme_color_override("font_focus_color", Color.WHITE)
+	restart_button.add_theme_color_override("font_shadow_color", SHADOW_PINK)
+	restart_button.add_theme_constant_override("shadow_offset_x", 3)
+	restart_button.add_theme_constant_override("shadow_offset_y", 3)
 	restart_button.add_theme_stylebox_override("normal",
 		_panel_style(Color(1.0, 0.55, 0.72, 0.32), Color(1.0, 0.78, 0.88, 0.9), 2, 16,
 			Color(1.0, 0.45, 0.68, 0.25), 14))
@@ -703,9 +703,9 @@ func _build_intro() -> void:
 	kicker.add_theme_constant_override("letter_spacing", 3)
 	box.add_child(kicker)
 
-	var title := _make_label("STARLIGHT SURVIVOR", 46, INK, HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_color_override("font_outline_color", Color(0.1, 0.34, 0.52, 0.95))
-	title.add_theme_constant_override("outline_size", 8)
+	var title := _make_label("STARLIGHT SURVIVOR", 42, MAGENTA,
+		HORIZONTAL_ALIGNMENT_CENTER)
+	_block_shadow(title, SHADOW_PINK, 7)
 	box.add_child(title)
 
 	var subtitle := _make_label("The horde is coming. Stay sparkly.",
@@ -731,16 +731,19 @@ func _build_intro() -> void:
 	box.add_child(spacer_b)
 
 	_intro_button = Button.new()
-	_intro_button.text = "LET'S GO"
+	_intro_button.text = "START GAME"
 	_intro_button.custom_minimum_size = Vector2(320.0, 58.0)
 	_intro_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_intro_button.focus_mode = Control.FOCUS_ALL
 	_intro_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_intro_button.add_theme_font_size_override("font_size", 24)
-	_intro_button.add_theme_color_override("font_color", Color.WHITE)
+	_intro_button.add_theme_color_override("font_color", PINK_LIGHT)
 	_intro_button.add_theme_color_override("font_hover_color", Color.WHITE)
-	_intro_button.add_theme_color_override("font_pressed_color", Color.WHITE)
+	_intro_button.add_theme_color_override("font_pressed_color", PINK_LIGHT)
 	_intro_button.add_theme_color_override("font_focus_color", Color.WHITE)
+	_intro_button.add_theme_color_override("font_shadow_color", SHADOW_PINK)
+	_intro_button.add_theme_constant_override("shadow_offset_x", 3)
+	_intro_button.add_theme_constant_override("shadow_offset_y", 3)
 	_intro_button.add_theme_stylebox_override("normal",
 		_panel_style(Color(0.48, 0.78, 1.0, 0.4), Color(0.82, 0.94, 1.0, 0.95), 2, 16,
 			Color(0.45, 0.8, 1.0, 0.3), 16))
@@ -793,7 +796,20 @@ func _make_label(text: String, font_size: int, color: Color,
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", SHADOW)
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y",
+		maxi(1, roundi(float(font_size) / 12.0)))
+	label.add_theme_constant_override("shadow_outline_size", 0)
 	return label
+
+
+## Gives a display label the chunky offset "extrusion" shadow.
+func _block_shadow(label: Label, color: Color, offset: int) -> void:
+	label.add_theme_color_override("font_shadow_color", color)
+	label.add_theme_constant_override("shadow_offset_x", offset)
+	label.add_theme_constant_override("shadow_offset_y", offset)
+	label.add_theme_constant_override("shadow_outline_size", 0)
 
 
 func _panel_style(background: Color, border: Color, border_width: int = 1,

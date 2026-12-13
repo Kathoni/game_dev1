@@ -9,6 +9,12 @@ The interface uses a soft **baby-blue "starlight" theme** with pink accents: rou
 a pulsing heart, animated health/XP bars, floating sparkles, a wave banner, a full how-to-play card,
 and level-up cards that pop in and lift on hover.
 
+Text is set in a chunky pixel display font baked at runtime from a hand-authored 5x7 glyph atlas,
+so the game keeps its arcade look without shipping a `.ttf` or bitmap-font file. Magenta display
+titles use a dark offset "extrusion" shadow for the outlined/bevelled feel, and every glyph snaps
+to an integer pixel scale with nearest filtering so the type stays crisp from the HUD to the
+game-over card.
+
 ## Preview
 
 | How to play | In-game HUD |
@@ -177,6 +183,8 @@ styling are built in GDScript so the look stays consistent and asset-free.
 
 - `scripts/ui/hud.gd` - top bar, health/XP bars, timer, wave, kills, stats, banners, pause and
   game-over panels, plus the intro guide.
+- `scripts/ui/pixel_font.gd` - builds the asset-free pixel font and its glyph atlas at runtime.
+- `scripts/ui/pixel_theme.gd` - autoload that installs the pixel font before any UI is built.
 - `scripts/ui/heart_icon.gd` - pulsing procedural heart.
 - `scripts/ui/sparkle_field.gd` - drifting pastel sparkles and hearts.
 - `scripts/ui/upgrade_icon.gd` - procedural icons for the seven blessings.
@@ -193,6 +201,11 @@ UI details:
 - `TRY AGAIN` gently pulses on the game-over screen.
 - The intro guide sits slightly below the exact screen centre so the top bar stays readable
   behind it, and it lists `Tab` as the pause key.
+- Text uses `PixelFont`, a runtime 5x7 bitmap face. Glyph sizes snap to whole-pixel scales and
+  every label/texture filter is nearest, so the type never blurs. Lowercase maps to uppercase for
+  the all-caps arcade look.
+- `STARLIGHT SURVIVOR`, `LEVEL UP!` and `GAME OVER` are magenta with a dark maroon block shadow;
+  HUD readouts use white/baby-blue with a smaller shadow.
 
 ## Performance Notes
 
@@ -246,6 +259,8 @@ scripts/
   effects/damage_number.gd # floating combat numbers
   ui/hud.gd                # procedural HUD, intro, pause and game-over UI
   ui/level_up_modal.gd     # animated level-up draft
+  ui/pixel_font.gd         # runtime 5x7 pixel font atlas
+  ui/pixel_theme.gd        # autoload that installs the font
   ui/heart_icon.gd         # baked pulsing heart
   ui/sparkle_field.gd      # ambient sparkles drawn with MultiMeshes
   ui/upgrade_icon.gd       # procedural upgrade pictograms
@@ -276,6 +291,8 @@ Most values are constants or `@export` variables:
   `Player.apply_upgrade()`.
 - UI colours and panel styling: the colour constants at the top of `scripts/ui/hud.gd` and
   `scripts/ui/level_up_modal.gd`.
+- Font look: edit the `GLYPHS` dictionary and `CELL`/`GLYPH_WIDTH`/`GLYPH_HEIGHT` in
+  `scripts/ui/pixel_font.gd`; font sizes are set per label in `hud.gd` and `level_up_modal.gd`.
 
 ## Verification
 
@@ -285,3 +302,5 @@ Most values are constants or `@export` variables:
   application, resume, manual pause and resume, player death, game-over panel, and restart stats.
 - Rendering checks confirmed the intro guide, HUD, level-up draft and game-over panel fit the
   1280x720 viewport without overlap.
+- The pixel font was checked at 1280x720 across the intro, HUD, damage numbers, pause card,
+  level-up draft and game-over card: all glyphs are crisp, unclipped and aligned to whole pixels.
