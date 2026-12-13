@@ -302,6 +302,9 @@ Most values are constants or `@export` variables:
 - A temporary headless smoke test (used during development, not shipped) exercised: intro pause,
   start flow, enemy spawn, bullet damage, kills, gem drop, XP level-up, three-card draft, upgrade
   application, resume, manual pause and resume, player death, game-over panel, and restart stats.
+- Pause was re-checked after clicking **START GAME**, after a level-up card pick, and with a
+  focused UI button: `Tab` pauses and resumes in every case because `Main` reads the action in
+  `_input()` before Godot's `ui_focus_next` focus navigation can consume it.
 - Rendering checks confirmed the intro guide, HUD, level-up draft and game-over panel fit the
   1280x720 viewport without overlap.
 - The pixel font was checked at 1280x720 across the intro, HUD, damage numbers, pause card,

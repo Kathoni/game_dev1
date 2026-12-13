@@ -1,8 +1,4 @@
 extends Node2D
-## Draws a soft, star-flecked grid arena that snaps to the player.
-##
-## The grid itself is baked once into a small tiling texture, so the whole
-## floor is a single textured quad instead of ~150 canvas commands per frame.
 
 const GRID_SIZE := 64.0
 const HALF_EXTENT := Vector2(1400.0, 900.0)

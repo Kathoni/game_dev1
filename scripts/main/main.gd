@@ -1,5 +1,4 @@
 extends Node2D
-## World root: wave director, spawns, pause and game-over flow.
 
 enum State { INTRO, PLAYING, PAUSED, LEVEL_UP, GAME_OVER }
 
@@ -78,6 +77,7 @@ func _start_run() -> void:
 		return
 	state = State.PLAYING
 	get_tree().paused = false
+	get_viewport().gui_release_focus()
 	hud.hide_intro()
 	_spawn_timer = 1.1
 	hud.show_wave_banner(wave)
@@ -230,19 +230,9 @@ func _on_upgrade_chosen(upgrade_id: String) -> void:
 		get_tree().paused = false
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if state == State.INTRO:
-		var wants_start := false
-		if event is InputEventKey:
-			var key := event as InputEventKey
-			wants_start = key.pressed and not key.echo
-		elif event is InputEventMouseButton:
-			wants_start = (event as InputEventMouseButton).pressed
-		if wants_start:
-			get_viewport().set_input_as_handled()
-			_start_run()
-		return
-
+func _input(event: InputEvent) -> void:
+	# Pause is read before the GUI so a focused button cannot swallow Tab with
+	# Godot's built-in "ui_focus_next" action.
 	if not event.is_action_pressed("pause"):
 		return
 
@@ -256,6 +246,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = false
 		hud.set_paused(false)
 		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if state != State.INTRO:
+		return
+
+	var wants_start := false
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		wants_start = key.pressed and not key.echo
+	elif event is InputEventMouseButton:
+		wants_start = (event as InputEventMouseButton).pressed
+	if wants_start:
+		get_viewport().set_input_as_handled()
+		_start_run()
 
 
 func _on_player_died() -> void:
