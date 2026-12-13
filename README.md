@@ -280,8 +280,8 @@ Most values are constants or `@export` variables:
 ## Verification
 
 - `godot --headless --path . --quit` loads with no parser, scene or resource errors.
-- An automated headless smoke test exercised: intro pause, start flow, enemy spawn, bullet damage,
-  kills, gem drop, XP level-up, three-card draft, upgrade application, resume, manual pause and
-  resume, player death, game-over panel, and restart stat text.
+- A temporary headless smoke test (used during development, not shipped) exercised: intro pause,
+  start flow, enemy spawn, bullet damage, kills, gem drop, XP level-up, three-card draft, upgrade
+  application, resume, manual pause and resume, player death, game-over panel, and restart stats.
 - Rendering checks confirmed the intro guide, HUD, level-up draft and game-over panel fit the
   1280x720 viewport without overlap.
